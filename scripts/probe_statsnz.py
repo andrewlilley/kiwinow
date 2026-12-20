@@ -27,21 +27,25 @@ for u in ["https://www.stats.govt.nz/", "https://www.stats.govt.nz/large-dataset
         status.append(f"{u}\tERROR {e}")
 open(f"{OUT}/status.txt", "w").write("\n".join(status) + "\n")
 
-_, page = get("https://www.stats.govt.nz/large-datasets/csv-files-for-download/")
-html = page.decode("utf-8", "replace")
-open(f"{OUT}/csv_page.html", "w").write(html)
-allhrefs = sorted(set(re.findall(r'href="([^"]+)"', html)))
-open(f"{OUT}/all_hrefs.txt", "w").write("\n".join(allhrefs) + "\n")
-links = sorted(set(h for h in allhrefs if re.search(r'\.(csv|zip)(\?|$)', h, flags=re.I) or "/assets/" in h.lower()))
-links = [l if l.startswith("http") else "https://www.stats.govt.nz" + l for l in links]
-open(f"{OUT}/links.txt", "w").write("\n".join(links) + "\n")
-
-KEYS = ["gross-domestic-product", "manufactur", "wholesale", "retail-trade", "building-work",
-        "electronic-card", "overseas-merchandise", "business-financial", "employment",
-        "labour", "business-price", "balance-of-payments", "agricultur", "dairy", "tourism",
-        "accommodation", "card", "trade", "building-consent", "consumers-price", "food-price"]
-pick = [l for l in links if any(k in l.lower() for k in KEYS)]
-
+# The downloads page is rendered client-side; these addresses were read off it
+# (Dec 2026). Release-period segments change each release.
+B = "https://www.stats.govt.nz/assets/Uploads/"
+pick = [B + x for x in [
+  "Gross-domestic-product/Gross-domestic-product-September-2026-quarter/Download-data/gross-domestic-product-september-2026-quarter.csv",
+  "Business-financial-data/Business-financial-data-September-2026-quarter/Download-data/business-financial-data-september-2026-quarter.zip",
+  "Business-financial-data/Business-financial-data-September-2026-quarter/Download-data/economic-survey-of-manufacturing-september-2026-quarter.zip",
+  "Business-financial-data/Business-financial-data-September-2026-quarter/Download-data/wholesale-trade-survey-september-2026-quarter.zip",
+  "Retail-trade-survey/Retail-trade-survey-September-2026-quarter/Download-data/retail-trade-survey-september-2026-quarter.zip",
+  "Value-of-building-work-put-in-place/Value-of-building-work-put-in-place-September-2026-quarter/Download-data/value-of-building-work-put-in-place-september-2026-quarter.zip",
+  "Electronic-card-transactions/Electronic-card-transactions-November-2026/Download-data/electronic-card-transactions-november-2026.zip",
+  "Employment-indicators/Employment-indicators-October-2026/Download-data/employment-indicators-october-2026.zip",
+  "Labour-market-statistics/Labour-market-statistics-September-2026-quarter/Download-data/labour-market-statistics-september-2026-quarter.zip",
+  "International-trade/International-trade-September-2026-quarter/Download-data/international-trade-september-2026-quarter.zip",
+  "Balance-of-payments/Balance-of-payments-and-international-investment-position-September-2026-quarter/Download-data/balance-of-payments-and-international-investment-position-september-2026-quarter.zip",
+  "Business-price-indexes/Business-price-indexes-September-2026-quarter/Download-data/business-price-indexes-september-2026-quarter.zip",
+  "Consumers-price-index/Consumers-price-index-September-2026-quarter/Download-data/consumers-price-index-september-2026-quarter-seasonally-adjusted.csv",
+]]
+open(f"{OUT}/links.txt", "w").write("\n".join(pick) + "\n")
 rows = []
 def summarise(name, text):
     rd = csv.DictReader(io.StringIO(text))
