@@ -29,7 +29,10 @@ open(f"{OUT}/status.txt", "w").write("\n".join(status) + "\n")
 
 _, page = get("https://www.stats.govt.nz/large-datasets/csv-files-for-download/")
 html = page.decode("utf-8", "replace")
-links = sorted(set(re.findall(r'href="([^"]+\.(?:csv|zip))"', html, flags=re.I)))
+open(f"{OUT}/csv_page.html", "w").write(html)
+allhrefs = sorted(set(re.findall(r'href="([^"]+)"', html)))
+open(f"{OUT}/all_hrefs.txt", "w").write("\n".join(allhrefs) + "\n")
+links = sorted(set(h for h in allhrefs if re.search(r'\.(csv|zip)(\?|$)', h, flags=re.I) or "/assets/" in h.lower()))
 links = [l if l.startswith("http") else "https://www.stats.govt.nz" + l for l in links]
 open(f"{OUT}/links.txt", "w").write("\n".join(links) + "\n")
 
