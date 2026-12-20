@@ -1,0 +1,5 @@
+https://www.stats.govt.nz/	200
+https://www.stats.govt.nz/large-datasets/csv-files-for-download/	200
+https://api.data.stats.govt.nz/	ERROR HTTP Error 404: Not Found
+https://infoshare.stats.govt.nz/	200
+https://www.rbnz.govt.nz/	ERROR HTTP Error 403: Forbidden
