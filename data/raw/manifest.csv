@@ -1,0 +1,10 @@
+key,period,url,n_series,n_rows
+gdp,september-2026-quarter,https://www.stats.govt.nz/assets/Uploads/Gross-domestic-product/Gross-domestic-product-September-2026-quarter/Download-data/gross-domestic-product-september-2026-quarter.csv,35,5530
+esm,september-2026-quarter,https://www.stats.govt.nz/assets/Uploads/Business-financial-data/Business-financial-data-September-2026-quarter/Download-data/economic-survey-of-manufacturing-september-2026-quarter.zip,30,3810
+wts,september-2026-quarter,https://www.stats.govt.nz/assets/Uploads/Business-financial-data/Business-financial-data-September-2026-quarter/Download-data/wholesale-trade-survey-september-2026-quarter.zip,7,889
+bfd,september-2026-quarter,https://www.stats.govt.nz/assets/Uploads/Business-financial-data/Business-financial-data-September-2026-quarter/Download-data/business-financial-data-september-2026-quarter.zip,40,1665
+rts,september-2026-quarter,https://www.stats.govt.nz/assets/Uploads/Retail-trade-survey/Retail-trade-survey-September-2026-quarter/Download-data/retail-trade-survey-september-2026-quarter.zip,17,2125
+vbw,september-2026-quarter,https://www.stats.govt.nz/assets/Uploads/Value-of-building-work-put-in-place/Value-of-building-work-put-in-place-September-2026-quarter/Download-data/value-of-building-work-put-in-place-september-2026-quarter.zip,3,444
+ect,november-2026,https://www.stats.govt.nz/assets/Uploads/Electronic-card-transactions/Electronic-card-transactions-November-2026/Download-data/electronic-card-transactions-november-2026.zip,16,4637
+ei,october-2026,https://www.stats.govt.nz/assets/Uploads/Employment-indicators/Employment-indicators-October-2026/Download-data/employment-indicators-october-2026.zip,4,1324
+lms,september-2026-quarter,https://www.stats.govt.nz/assets/Uploads/Labour-market-statistics/Labour-market-statistics-September-2026-quarter/Download-data/labour-market-statistics-september-2026-quarter.zip,2,314
