@@ -1,0 +1,29 @@
+name: fetch
+
+# Downloads the Stats NZ releases KiwiNow uses into data/raw/ (development and,
+# later, the daily pipeline's first step).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kiwinow
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch Stats NZ
+        run: python3 scripts/fetch_statsnz.py
+      - name: Commit data
+        run: |
+          git config user.name "kiwinow-bot"
+          git config user.email "kiwinow-bot@users.noreply.github.com"
+          git add data/raw
+          git diff --cached --quiet || git commit -m "fetch: Stats NZ data"
+          git push
