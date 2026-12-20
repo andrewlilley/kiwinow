@@ -84,4 +84,4 @@ with open(f"{OUT}/catalog.tsv", "w", newline="") as f:
     w = csv.writer(f, delimiter="\t")
     w.writerow(["file", "series_reference", "first", "last", "n", "units", "subject", "group", "titles"])
     w.writerows(rows)
-print(f"{len(links)} links, {len(pick)} downloaded, {len(rows)} catalogue rows")
+print(f"{len(pick)} files, {len(rows)} catalogue rows")
