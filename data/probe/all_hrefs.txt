@@ -1,0 +1,11 @@
+/_resources/themes/stats/dist/css/main.css?m=1796255108
+/_resources/themes/stats/dist/css/mainselect.css?m=1796255108
+https://fonts.googleapis.com/icon?family=Material+Icons
+https://use.fontawesome.com/releases/v5.1.0/css/all.css
+https://www.stats.govt.nz/
+https://www.stats.govt.nz/apple-touch-icon.png
+https://www.stats.govt.nz/favicon-16x16.png
+https://www.stats.govt.nz/favicon-32x32.png
+https://www.stats.govt.nz/favicon.png
+https://www.stats.govt.nz/manifest.json
+https://www.stats.govt.nz/safari-pinned-tab.svg
