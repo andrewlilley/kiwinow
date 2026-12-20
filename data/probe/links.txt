@@ -1,1 +1,13 @@
-
+https://www.stats.govt.nz/assets/Uploads/Gross-domestic-product/Gross-domestic-product-September-2026-quarter/Download-data/gross-domestic-product-september-2026-quarter.csv
+https://www.stats.govt.nz/assets/Uploads/Business-financial-data/Business-financial-data-September-2026-quarter/Download-data/business-financial-data-september-2026-quarter.zip
+https://www.stats.govt.nz/assets/Uploads/Business-financial-data/Business-financial-data-September-2026-quarter/Download-data/economic-survey-of-manufacturing-september-2026-quarter.zip
+https://www.stats.govt.nz/assets/Uploads/Business-financial-data/Business-financial-data-September-2026-quarter/Download-data/wholesale-trade-survey-september-2026-quarter.zip
+https://www.stats.govt.nz/assets/Uploads/Retail-trade-survey/Retail-trade-survey-September-2026-quarter/Download-data/retail-trade-survey-september-2026-quarter.zip
+https://www.stats.govt.nz/assets/Uploads/Value-of-building-work-put-in-place/Value-of-building-work-put-in-place-September-2026-quarter/Download-data/value-of-building-work-put-in-place-september-2026-quarter.zip
+https://www.stats.govt.nz/assets/Uploads/Electronic-card-transactions/Electronic-card-transactions-November-2026/Download-data/electronic-card-transactions-november-2026.zip
+https://www.stats.govt.nz/assets/Uploads/Employment-indicators/Employment-indicators-October-2026/Download-data/employment-indicators-october-2026.zip
+https://www.stats.govt.nz/assets/Uploads/Labour-market-statistics/Labour-market-statistics-September-2026-quarter/Download-data/labour-market-statistics-september-2026-quarter.zip
+https://www.stats.govt.nz/assets/Uploads/International-trade/International-trade-September-2026-quarter/Download-data/international-trade-september-2026-quarter.zip
+https://www.stats.govt.nz/assets/Uploads/Balance-of-payments/Balance-of-payments-and-international-investment-position-September-2026-quarter/Download-data/balance-of-payments-and-international-investment-position-september-2026-quarter.zip
+https://www.stats.govt.nz/assets/Uploads/Business-price-indexes/Business-price-indexes-September-2026-quarter/Download-data/business-price-indexes-september-2026-quarter.zip
+https://www.stats.govt.nz/assets/Uploads/Consumers-price-index/Consumers-price-index-September-2026-quarter/Download-data/consumers-price-index-september-2026-quarter-seasonally-adjusted.csv
