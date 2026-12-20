@@ -1,0 +1,76 @@
+name: nowcast
+
+on:
+  schedule:
+    # 23:30 UTC Sun-Thu = 12:30 NZDT / 11:30 NZST Mon-Fri, after Stats NZ's
+    # 10:45 release time year-round.
+    - cron: "30 23 * * 0-4"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Recompute even if no new data was released (e.g. after a model change)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: kiwinow
+  cancel-in-progress: false
+
+jobs:
+  nowcast:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install R
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends r-base-core r-cran-jsonlite
+
+      - name: Fetch Stats NZ
+        run: python3 scripts/fetch_statsnz.py
+
+      - name: Run nowcast
+        env:
+          KIWINOW_FORCE: ${{ inputs.force && '1' || '' }}
+        run: Rscript scripts/run_nowcast.R
+
+      - name: Commit state
+        run: |
+          git config user.name "kiwinow-bot"
+          git config user.email "kiwinow-bot@users.noreply.github.com"
+          git add data site
+          if git diff --cached --quiet; then
+            echo "No state changes to commit."
+          else
+            git commit -m "nowcast run $(date -u +%F)"
+            git pull --rebase origin main
+            git push
+          fi
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Upload site artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: nowcast
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
