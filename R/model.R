@@ -167,7 +167,8 @@ INDUSTRIES <- list(
   GH2 = list(function(D) sum_levels(rts("U")(D), rts("V")(D)), mon(ser("ect", "ECTM.S1GS3"))),
   II1 = list(bfd("II1")), JJ1 = list(bfd("JJ1")), KK1 = list(), LL1 = list(bfd("LL1")), LL2 = list(),
   MN1 = list(bfd("MN1")), MN2 = list(bfd("MN2")), OO1 = list(), OO2 = list(), PP1 = list(), QQ1 = list(),
-  RS1 = list(bfd("RS1")), RS2 = list(bfd("RS2")), UZ9 = list()
+  RS1 = list(bfd("RS1")), RS2 = list(bfd("RS2")),
+  UZ9 = list(mon(ser("ect", "ECTM.S19S9")))  # unallocated (taxes on products) on total card spending
 )
 
 #' Production read: bottom-up GDP(P) growth for target_q.
@@ -211,10 +212,19 @@ labour_read <- function(D, target_q) {
   if (is.null(gdp) || is.null(jobs)) return(NULL)
   jq <- mq_fill(jobs, target_q); if (is.null(jq)) return(NULL)
   j <- merge(stats::setNames(q_growth(gdp), c("quarter", "g")), stats::setNames(jq, c("quarter", "h")), by = "quarter")
+  ht <- jq$g[jq$quarter == target_q]
+  if (length(ht) != 1) return(NULL)
+  # total card spending joins the regression once a month of the quarter is published
+  card <- get_s(D, "ect", "ECTM.S19S9")
+  if (!is.null(card) && any(quarter_label(card$date) == target_q)) {
+    cq <- stats::setNames(mq_fill(card, target_q), c("quarter", "c"))
+    jc <- merge(j, cq, by = "quarter"); jc <- jc[in_est_sample(jc$quarter), ]
+    fit <- stats::lm(g ~ h + c, jc); ct <- cq$c[cq$quarter == target_q]
+    est <- sum(stats::coef(fit) * c(1, ht, ct))
+    if (is.finite(est)) return(list(estimate = est, beta = stats::coef(fit)[["h"]], jobs_growth = ht, card_growth = ct))
+  }
   j <- j[in_est_sample(j$quarter), ]
   fit <- stats::lm(g ~ h, j); a <- stats::coef(fit)[[1]]; b <- stats::coef(fit)[[2]]
   if (!is.finite(b) || b < HOURS_BETA_MIN) { b <- HOURS_BETA_MIN; a <- mean(j$g - b * j$h) }
-  ht <- jq$g[jq$quarter == target_q]
-  if (length(ht) != 1) return(NULL)
   list(estimate = a + b * ht, beta = b, jobs_growth = ht)
 }

@@ -89,7 +89,7 @@ build_site <- function(run_date, D) {
   payload <- list(generated = format(as.POSIXct(Sys.time(), tz = NZ_TZ), "%Y-%m-%d %H:%M %Z"), run_date = format(run_date),
     last_published = list(quarter = lp, quarter_pretty = pretty_quarter(lp), growth = round(utils::tail(gg$g, 1), 2)),
     cards = unname(cards), evolution = unname(evol), impacts = impacts, contributions = contrib,
-    upcoming = upcoming, nab = NULL, stale = list(), backtest = backtest, weights = weights, archived = archived)
+    upcoming = upcoming, nab = NULL, stale = kg_stale(run_date), backtest = backtest, weights = weights, archived = archived)
   tpl <- paste(readLines(file.path(PATHS$site, "template.html"), warn = FALSE), collapse = "\n")
   json <- jsonlite::toJSON(payload, auto_unbox = TRUE, na = "null", digits = 4, null = "null")
   parts <- strsplit(tpl, "/*__KIWINOW_DATA__*/null", fixed = TRUE)[[1]]
@@ -98,4 +98,17 @@ build_site <- function(run_date, D) {
   out <- gsub("__REPO__", slug, out, fixed = TRUE)
   writeLines(out, file.path(PATHS$site, "index.html"))
   log_msg("Site rebuilt (%.0f kB)", nchar(out) / 1024)
+}
+
+#' Kiwi-GDP is uploaded by hand each Friday. If the newest update in data/raw/kg.csv
+#' is more than KG_STALE_DAYS old, say so on the site. The add-on keeps its last
+#' value: it is a running total, and a two-week-old one cost about 0.03 pp of RMSE
+#' in the backtest against 0.11 for dropping it.
+KG_STALE_DAYS <- 10
+kg_stale <- function(asof, path = "data/raw/kg.csv") {
+  if (!file.exists(path)) return(list(list(label = "Kiwi-GDP file (missing)", latest = "never")))
+  d <- tryCatch(max(as.Date(utils::read.csv(path)$period)), error = function(e) NA)
+  if (is.na(d) || as.numeric(as.Date(asof) - d) > KG_STALE_DAYS)
+    return(list(list(label = "Kiwi-GDP surveys & retail", latest = format(d, "%-d %b %Y"))))
+  list()
 }

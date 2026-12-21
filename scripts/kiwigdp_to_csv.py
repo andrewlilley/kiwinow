@@ -18,7 +18,7 @@ if not SRC.exists():
     sys.exit(0)
 
 wb = openpyxl.load_workbook(SRC, read_only=True, data_only=True)
-rows = []
+rows, bad = [], []
 for ws in wb:
     t = ws.title.strip().upper()
     if len(t) != 6 or not t[:4].isdigit() or t[4] != "Q":
@@ -27,18 +27,44 @@ for ws in wb:
     header = [str(h).strip() if h else "" for h in next(it)]
     first = True
     for r in it:
-        if not r or not isinstance(r[0], str) or r[1] is None:
+        if not r or r[0] is None or r[1] is None:
             continue
+        c = r[0]
+        if isinstance(c, dt.datetime):
+            d = c.date()
+        elif isinstance(c, dt.date):
+            d = c
+        else:
+            txt = str(c).strip()
+            if txt.lower() in ("unit", "date", ""):
+                continue
+            d = None
+            for fmt in ("%d-%b-%Y", "%d-%b-%y", "%Y-%m-%d", "%d/%m/%Y", "%d %b %Y", "%d %B %Y"):
+                try:
+                    d = dt.datetime.strptime(txt, fmt).date(); break
+                except ValueError:
+                    pass
+            if d is None:
+                bad.append(f"{t}: {txt!r}")
+                continue
         try:
-            d = dt.datetime.strptime(r[0].strip(), "%d-%b-%Y").date()
-        except ValueError:
-            continue  # the "Unit" row
-        rows.append((f"{t}|nowcast", d.isoformat(), float(r[1])))
+            head = float(r[1])
+        except (TypeError, ValueError):
+            bad.append(f"{t}: value {r[1]!r}")
+            continue
+        rows.append((f"{t}|nowcast", d.isoformat(), head))
         if not first:
             for g, v in zip(header[2:], r[2:]):
-                if g and v not in (None, ""):
+                if g and isinstance(v, (int, float)):
                     rows.append((f"{t}|{g}", d.isoformat(), float(v)))
         first = False
+
+# Fail loudly but safely: if the layout changed, keep the last good kg.csv (the site
+# then flags it as stale) instead of writing an empty or partial file.
+if bad or not rows:
+    print(f"::warning::kiwigdp: could not read {len(bad)} row(s) of {SRC.name} "
+          f"({'; '.join(bad[:5]) or 'no quarter sheets found'}); keeping the previous data/raw/kg.csv")
+    sys.exit(0)
 
 rows.sort(key=lambda x: (x[0], x[1]))
 OUT.parent.mkdir(parents=True, exist_ok=True)
