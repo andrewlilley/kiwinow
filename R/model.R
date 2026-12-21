@@ -35,7 +35,8 @@ SOURCES <- list(
   esm = list(freq = "Q", gdp_offset = -10), wts = list(freq = "Q", gdp_offset = -10),
   bfd = list(freq = "Q", gdp_offset = -10), vbw = list(freq = "Q", gdp_offset = -15),
   rts = list(freq = "Q", gdp_offset = -22), lms = list(freq = "Q", lag = 36),
-  ect = list(freq = "M", lag = 10), ei = list(freq = "M", lag = 29)
+  ect = list(freq = "M", lag = 10), ei = list(freq = "M", lag = 29),
+  kg = list(freq = "D")  # Kiwi-GDP weekly updates: dated by publication
 )
 
 #' Data as published by `asof` (pseudo-real-time; no revisions undone).
@@ -44,7 +45,9 @@ truncate_asof <- function(D, asof) {
   for (k in names(D)) {
     df <- D[[k]]; sp <- SOURCES[[k]]
     ud <- unique(df$date)
-    if (!is.null(sp$gdp_offset)) {
+    if (identical(sp$freq, "D")) {
+      av <- ud
+    } else if (!is.null(sp$gdp_offset)) {
       av <- as.Date(vapply(ud, function(d) as.character(gdp_release_date(quarter_label(d)) + sp$gdp_offset), ""))
     } else if (sp$freq == "Q") {
       av <- as.Date(vapply(ud, function(d) as.character(quarter_end(quarter_label(d)) + sp$lag), ""))

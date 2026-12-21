@@ -44,7 +44,9 @@ build_site <- function(run_date, D) {
     h <- h[order(h$run_date), ]; last <- h[nrow(h), ]; prev <- if (nrow(h) > 1) h[nrow(h) - 1, ] else NULL
     cards[[tq]] <- list(quarter = tq, quarter_pretty = pretty_quarter(tq),
       status = if (tq == quarter_label(run_date)) "current" else "awaiting", model_only = FALSE,
-      blend = last$blend, labour = last$labour_read, expenditure = last$production_read, rba = last$rbnz_read,
+      blend = last$blend, labour = last$labour_read, expenditure = last$production_read,
+      rba = if ("kg_adj" %in% names(last)) suppressWarnings(as.numeric(last$kg_adj)) else NA_real_,
+      kg_headline = if ("kg_headline" %in% names(last)) suppressWarnings(as.numeric(last$kg_headline)) else NA_real_,
       w_labour = last$w_labour, w_rba = last$w_rbnz, w_production = 0, band = last$band,
       change = if (!is.null(prev)) round(last$blend - prev$blend, 3) else NA_real_,
       days_to_release = last$days_to_release, release_date = format(gdp_release_date(tq)), run_date = last$run_date)
@@ -54,7 +56,7 @@ build_site <- function(run_date, D) {
     h <- hist[hist$target_quarter == tq, ]; h <- h[order(h$run_date), ]
     oc <- if (!is.null(errs) && tq %in% errs$target_quarter) errs$outcome_first_print[errs$target_quarter == tq][1] else NULL
     evol[[tq]] <- list(quarter = tq, quarter_pretty = pretty_quarter(tq), dates = I(h$run_date), blend = I(h$blend),
-      labour = I(h$labour_read), expenditure = I(h$production_read), rba = I(h$rbnz_read), band = I(h$band),
+      labour = I(h$labour_read), expenditure = I(h$production_read), rba = NULL, band = I(h$band),
       outcome = oc, reconstructed = I(as.logical(h$reconstructed) %in% TRUE), release_date = format(gdp_release_date(tq)))
   }
   impacts <- if (!is.null(imps) && nrow(imps)) {

@@ -24,7 +24,7 @@ for (tq in targets) {
     runs[[paste(tq, d)]] <- data.frame(target_quarter = tq, days_to_release = d, actual = a,
       production = p$estimate %||% NA_real_, labour = l$estimate %||% NA_real_, rbnz = r$estimate %||% NA_real_,
       ar1 = utils::tail(ar1_forecast(pub$g, max(1, quarter_diff(tq, utils::tail(pub$quarter, 1)))), 1),
-      hist_mean = mean(utils::tail(pub$g, 40)))
+      hist_mean = mean(utils::tail(pub$g, 40)), kg_adj = kg_adjustment(dat, tq))
   }
   message(tq, " done")
 }
@@ -47,9 +47,12 @@ wl <- function(c) stats::approx(w$days_to_release, w[[c]], xout = runs$days_to_r
 num <- 0; den <- 0
 for (c in reads) { wc <- wl(paste0("w_", c)); ok <- !is.na(runs[[c]]); num <- num + ifelse(ok, wc * runs[[c]], 0); den <- den + ifelse(ok, wc, 0) }
 runs$blend <- num / den
+# Kiwi-GDP add-on: survey + retail contributions to date, added at full weight.
+# Only quarters covered by the Kiwi-GDP file (2025Q1 on) get a non-zero add-on.
+runs$blend_kg <- runs$blend + ifelse(is.na(runs$kg_adj), 0, runs$kg_adj)
 utils::write.csv(runs, "data/backtest_runs.csv", row.names = FALSE)
 x <- runs[runs$target_quarter >= "2022Q1", ]
-models <- c("blend", reads, "ar1", "hist_mean")
+models <- c("blend_kg", "blend", reads, "ar1", "hist_mean")
 summ <- do.call(rbind, lapply(split(x, x$days_to_release), function(d) do.call(rbind, lapply(models, function(m)
   data.frame(days_to_release = d$days_to_release[1], model = m,
              rmse = sqrt(mean((d[[m]] - d$actual)^2, na.rm = TRUE)), n = sum(!is.na(d[[m]])))))))

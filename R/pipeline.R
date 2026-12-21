@@ -8,7 +8,8 @@ RELEASE_NAMES <- c(gdp = "GDP (Stats NZ)", esm = "Economic survey of manufacturi
                    wts = "Wholesale trade survey", bfd = "Business financial data",
                    rts = "Retail trade survey", vbw = "Value of building work put in place",
                    ect = "Electronic card transactions", ei = "Employment indicators (filled jobs)",
-                   lms = "Labour market statistics", rbnz = "RBNZ Monetary Policy Statement")
+                   lms = "Labour market statistics", rbnz = "RBNZ Monetary Policy Statement",
+                   kg = "Kiwi-GDP surveys & retail (RBNZ)")
 NZ_TZ <- "Pacific/Auckland"
 log_msg <- function(fmt, ...) message(format(Sys.time(), "%H:%M:%S"), " | ", sprintf(fmt, ...))
 kiwinow_today <- function() as.Date(format(Sys.time(), tz = NZ_TZ, "%Y-%m-%d"))
@@ -36,7 +37,8 @@ blend_weights <- function(dtr) {
 }
 uncertainty_band <- function(dtr) {
   if (file.exists(PATHS$backtest)) {
-    s <- utils::read.csv(PATHS$backtest); s <- s[s$model == "blend", ]
+    s <- utils::read.csv(PATHS$backtest)
+    s <- s[s$model == (if ("blend_kg" %in% s$model) "blend_kg" else "blend"), ]
     if (nrow(s) >= 2) return(1.28 * stats::approx(s$days_to_release, s$rmse, xout = dtr, rule = 2)$y)
   }
   1.0
@@ -50,8 +52,11 @@ nowcast_quarter <- function(D, tq, asof) {
   est <- c(labour = l$estimate %||% NA_real_, production = p$estimate %||% NA_real_, rbnz = r$estimate %||% NA_real_)
   if (all(is.na(est))) return(NULL)
   w <- blend_weights(dtr); w[is.na(est)] <- 0; w <- w / sum(w)
+  core <- sum(w * ifelse(is.na(est), 0, est))
+  kg <- kg_adjustment(D, tq)
   list(target_quarter = tq, asof = asof, days_to_release = dtr,
-       blend = sum(w * ifelse(is.na(est), 0, est)), reads = est, weights = w,
+       blend = core + ifelse(is.na(kg), 0, kg), core = core, kg_adj = kg, kg_headline = kg_headline(D, tq),
+       reads = est, weights = w,
        band = uncertainty_band(dtr), production = p)
 }
 
@@ -62,7 +67,8 @@ history_row <- function(nc, run_date, reconstructed = FALSE) {
              production_read = round(nc$reads[["production"]], 4), rbnz_read = round(nc$reads[["rbnz"]], 4),
              w_labour = round(nc$weights[["labour"]], 4), w_production = round(nc$weights[["production"]], 4),
              w_rbnz = round(nc$weights[["rbnz"]], 4), days_to_release = nc$days_to_release,
-             band = round(nc$band, 4), reconstructed = reconstructed)
+             band = round(nc$band, 4), reconstructed = reconstructed,
+             core_blend = round(nc$core, 4), kg_adj = round(nc$kg_adj, 4), kg_headline = round(nc$kg_headline, 4))
 }
 
 upsert_csv <- function(path, rows, key_cols) {
@@ -121,7 +127,8 @@ run_nowcast <- function(run_date = kiwinow_today(), force = nzchar(Sys.getenv("K
         before <- after
       }
     }
-    log_msg("%s: %.2f%% (labour %.2f, production %.2f)", tq, final$blend, final$reads[["labour"]], final$reads[["production"]])
+    log_msg("%s: %.2f%% (labour %.2f, production %.2f, Kiwi-GDP add-on %+.2f)", tq, final$blend,
+            final$reads[["labour"]], final$reads[["production"]], final$kg_adj)
   }
   dir.create(dirname(PATHS$state), showWarnings = FALSE, recursive = TRUE)
   saveRDS(D, PATHS$state)

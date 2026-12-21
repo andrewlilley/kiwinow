@@ -1,6 +1,9 @@
 name: nowcast
 
 on:
+  push:
+    branches: [main]
+    paths: ["data/manual/**"]
   schedule:
     # 23:30 UTC Sun-Thu = 12:30 NZDT / 11:30 NZST Mon-Fri, after Stats NZ's
     # 10:45 release time year-round.
@@ -36,9 +39,14 @@ jobs:
       - name: Fetch Stats NZ
         run: python3 scripts/fetch_statsnz.py
 
+      - name: Read Kiwi-GDP file (data/manual/kiwigdp/nowcasttable.xlsx)
+        run: |
+          pip install --quiet --break-system-packages openpyxl
+          python3 scripts/kiwigdp_to_csv.py
+
       - name: Run nowcast
         env:
-          KIWINOW_FORCE: ${{ inputs.force && '1' || '' }}
+          KIWINOW_FORCE: ${{ (inputs.force || github.event_name == 'push') && '1' || '' }}
         run: Rscript scripts/run_nowcast.R
 
       - name: Commit state

@@ -13,8 +13,20 @@ project to [AusNow](https://github.com/andrewlilley/ausnow).
   without a partial (agriculture, utilities, finance, owner-occupied property,
   government, education, health) fall back to AR(1).
 - *Labour read*: GDP growth on monthly filled jobs (slope floored at 0.16).
-- *RBNZ read*: the latest Monetary Policy Statement projection for the quarter —
-  pending; drops in from `data/manual/rbnz_mps_gdp.csv`.
+- *Kiwi-GDP add-on*: the running total of what the business surveys and the retail &
+  consumption data have contributed to the RBNZ's Kiwi-GDP nowcast for the quarter,
+  added to the blend at full weight. These two groups move Kiwi-GDP most, largely
+  offset each other, and carry most of its edge over KiwiNow. Over 2025Q1–2026Q3 the
+  add-on cuts RMSE from 0.60 to 0.47 pp mid-quarter and from 0.48 to 0.36 pp on
+  release eve (seven quarters; 2025Q2 accounts for much of the gain).
+
+**Updating Kiwi-GDP (weekly, Fridays):** download `nowcasttable.xlsx` from the RBNZ
+Kiwi-GDP page (the RBNZ site blocks automated downloads) and commit it to
+`data/manual/kiwigdp/nowcasttable.xlsx`. The push triggers a recompute;
+`scripts/kiwigdp_to_csv.py` turns it into `data/raw/kg.csv`.
+
+RBNZ MPS quarterly GDP projections since February 2022 are kept in
+`data/manual/rbnz_mps_projections.csv` (not used in the blend).
 
 Weights are inverse to each read's backtest MSE at each point in the release
 cycle. Models are estimated on 2015Q1 onward excluding 2020–21; the evaluation
