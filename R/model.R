@@ -220,8 +220,12 @@ labour_read <- function(D, target_q) {
     cq <- stats::setNames(mq_fill(card, target_q), c("quarter", "c"))
     jc <- merge(j, cq, by = "quarter"); jc <- jc[in_est_sample(jc$quarter), ]
     fit <- stats::lm(g ~ h + c, jc); ct <- cq$c[cq$quarter == target_q]
-    est <- sum(stats::coef(fit) * c(1, ht, ct))
-    if (is.finite(est)) return(list(estimate = est, beta = stats::coef(fit)[["h"]], jobs_growth = ht, card_growth = ct))
+    b <- stats::coef(fit)[["h"]]; est <- sum(stats::coef(fit) * c(1, ht, ct))
+    if (!is.finite(b) || b < HOURS_BETA_MIN) {   # same floor on the jobs slope as below
+      b <- HOURS_BETA_MIN; f2 <- stats::lm(I(g - b * h) ~ c, jc)
+      est <- stats::coef(f2)[[1]] + b * ht + stats::coef(f2)[[2]] * ct
+    }
+    if (is.finite(est)) return(list(estimate = est, beta = b, jobs_growth = ht, card_growth = ct))
   }
   j <- j[in_est_sample(j$quarter), ]
   fit <- stats::lm(g ~ h, j); a <- stats::coef(fit)[[1]]; b <- stats::coef(fit)[[2]]
