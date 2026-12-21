@@ -6,7 +6,7 @@ for (f in c("R/data.R", "R/model.R", list.files("R", "\\.R$", full.names = TRUE)
 
 args <- commandArgs(trailingOnly = TRUE)
 D <- read_all_raw()
-if (file.exists("data/manual/rbnz_mps_gdp.csv")) D$rbnz <- load_rbnz()
+if (file.exists(MPS_PATH)) D$rbnz <- load_rbnz()
 DAYS <- c(150, 120, 90, 60, 45, 30, 20, 10, 5, 1)
 gdp <- get_s(D, "gdp", "SNEQ.SG01RSC00B01"); act <- q_growth(gdp)
 targets <- act$quarter[act$quarter >= "2016Q1"]
@@ -41,6 +41,10 @@ w <- do.call(rbind, lapply(split(x, x$days_to_release), function(d) {
 w <- w[order(w$days_to_release), ]
 for (c in reads) { sm <- as.numeric(stats::filter(w[[c]], rep(1 / 3, 3), sides = 2)); w[[c]] <- ifelse(is.na(sm), w[[c]], sm) }
 w[reads] <- w[reads] / rowSums(w[reads])
+# cap the RBNZ read at MPS_WEIGHT_CAP; the excess goes to the other reads pro rata
+ex <- pmax(w$rbnz - MPS_WEIGHT_CAP, 0); oth <- setdiff(reads, "rbnz")
+w$rbnz <- w$rbnz - ex
+for (c in oth) w[[c]] <- w[[c]] + ex * w[[c]] / rowSums(w[oth])
 names(w)[match(reads, names(w))] <- paste0("w_", reads)
 utils::write.csv(w, "data/blend_weights.csv", row.names = FALSE)
 wl <- function(c) stats::approx(w$days_to_release, w[[c]], xout = runs$days_to_release, rule = 2)$y

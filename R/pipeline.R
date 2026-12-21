@@ -52,6 +52,10 @@ nowcast_quarter <- function(D, tq, asof) {
   est <- c(labour = l$estimate %||% NA_real_, production = p$estimate %||% NA_real_, rbnz = r$estimate %||% NA_real_)
   if (all(is.na(est))) return(NULL)
   w <- blend_weights(dtr); w[is.na(est)] <- 0; w <- w / sum(w)
+  if (w[["rbnz"]] > MPS_WEIGHT_CAP && sum(w[c("labour", "production")]) > 0) {
+    ex <- w[["rbnz"]] - MPS_WEIGHT_CAP; w[["rbnz"]] <- MPS_WEIGHT_CAP
+    o <- c("labour", "production"); w[o] <- w[o] + ex * w[o] / sum(w[o])
+  }
   core <- sum(w * ifelse(is.na(est), 0, est))
   kg <- kg_adjustment(D, tq)
   list(target_quarter = tq, asof = asof, days_to_release = dtr,
@@ -99,7 +103,7 @@ detect_releases <- function(cur, prev) {
 
 run_nowcast <- function(run_date = kiwinow_today(), force = nzchar(Sys.getenv("KIWINOW_FORCE"))) {
   D <- read_all_raw()
-  if (file.exists("data/manual/rbnz_mps_gdp.csv")) D$rbnz <- load_rbnz()
+  if (file.exists(MPS_PATH)) D$rbnz <- load_rbnz()
   prev <- if (file.exists(PATHS$state)) readRDS(PATHS$state) else NULL
   changed <- detect_releases(D, prev)
   gdp <- get_s(D, "gdp", "SNEQ.SG01RSC00B01"); last_pub <- quarter_label(max(gdp$date))

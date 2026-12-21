@@ -5,7 +5,7 @@
 setwd(Sys.getenv("KIWINOW_ROOT", "."))
 for (f in c("R/data.R", "R/model.R", "R/pipeline.R", "R/site.R", list.files("R", "\\.R$", full.names = TRUE))) source(f)
 a <- commandArgs(trailingOnly = TRUE); from <- as.Date(a[1]); to <- as.Date(a[2])
-full <- read_all_raw(); if (file.exists("data/manual/rbnz_mps_gdp.csv")) full$rbnz <- load_rbnz()
+full <- read_all_raw(); if (file.exists(MPS_PATH)) full$rbnz <- load_rbnz()
 days <- seq(from, to, by = "day"); days <- days[!format(days, "%u") %in% c("6", "7")]
 prev <- NULL
 for (i in seq_along(days)) {

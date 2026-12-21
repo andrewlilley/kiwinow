@@ -22,3 +22,19 @@ kg_headline <- function(D, tq) {
   x <- k[k$series_ref == paste0(tq, "|nowcast"), ]
   if (!nrow(x)) NA_real_ else x$value[which.max(x$date)]
 }
+
+# ---- RBNZ read: latest Monetary Policy Statement projection for the quarter ----
+MPS_PATH <- "data/manual/rbnz_mps_projections.csv"
+MPS_WEIGHT_CAP <- 0.40   # the RBNZ read never takes more than 40% of the blend
+
+load_rbnz <- function(path = MPS_PATH) {
+  m <- utils::read.csv(path, stringsAsFactors = FALSE)
+  data.frame(key = "rbnz", series_ref = m$quarter, date = as.Date(m$mps_date), value = m$gdp_qpc,
+             stringsAsFactors = FALSE)
+}
+#' Projection for `tq` from the latest statement in D (already cut back to the as-of date).
+rbnz_read <- function(D, tq) {
+  x <- D$rbnz[D$rbnz$series_ref == tq, ]
+  if (!nrow(x)) return(NULL)
+  list(estimate = x$value[which.max(x$date)], mps_date = max(x$date))
+}

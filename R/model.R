@@ -36,7 +36,8 @@ SOURCES <- list(
   bfd = list(freq = "Q", gdp_offset = -10), vbw = list(freq = "Q", gdp_offset = -15),
   rts = list(freq = "Q", gdp_offset = -22), lms = list(freq = "Q", lag = 36),
   ect = list(freq = "M", lag = 10), ei = list(freq = "M", lag = 29),
-  kg = list(freq = "D")  # Kiwi-GDP weekly updates: dated by publication
+  kg = list(freq = "D"),  # Kiwi-GDP weekly updates: dated by publication
+  rbnz = list(freq = "D") # MPS projections: dated by statement
 )
 
 #' Data as published by `asof` (pseudo-real-time; no revisions undone).
